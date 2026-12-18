@@ -17,4 +17,6 @@ FetchContent_MakeAvailable(googletest)
 
 add_executable(Learning Task1.cpp)
 
-target_link_libraries(Learning PRIVATE GTest::gtest_main)
+add_executable(LearningTests Task1Test.cpp)
+
+target_link_libraries(LearningTests PRIVATE GTest::gtest_main)

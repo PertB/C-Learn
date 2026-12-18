@@ -158,7 +158,6 @@ std::string BlueDecryption(const std::string& EncryptedString, const std::unorde
 
     }
 
-
     // std::string DecryptedString;
     // DecryptedString.reserve(DecryptedString.length() / 5);
     //
@@ -271,7 +270,10 @@ bool ProccesInputK(
         }
 
         EncryptMap.insert({Key[0], Value});
+        EncryptMap.insert({Key[0] + 32, Value});
+
         DecryptMap.insert({Value, Key[0]});
+        DecryptMap.insert({Value, Key[0] + 32});
 
     }
 
