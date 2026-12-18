@@ -15,7 +15,8 @@
 //     return value;
 // }
 //
-// TEST(Some, Test) {
+// TEST(Some, Test)
+// {
 //     std::ifstream ifs;
 //     ifs.open("someFile", std::ifstream::in);
 //     // in production code pass std::cin
@@ -25,29 +26,66 @@
 //     ifs.close();
 // }
 
-uint64_t ReadUserInputNum(std::istream& input, uint64_t Num)
+// size_t ReadUserInputNum(std::istream& input, size_t Num)
+// {
+//     input >> Num;
+//     return Num;
+// }
+
+
+TEST(Task01, TestGetStringLine)
 {
-    input >> Num;
-    return Num;
-}
-
-
-TEST(Task01, TestformAssignment)
-{
-    std::ifstream IfsK;
-    IfsK.open("someFile", std::ifstream::in);
-    size_t K = 10;
-    IfsK >> K;
-
     std::unordered_map<char, std::string> EncryptMap;
     std::unordered_map<std::string, char> DecryptMap;
 
-    std::vector<std::string> DecryptedStrings;  // N
-    std::vector<std::string> EncryptedStrings;  // M
+    std::string S0("asd a");
+    EXPECT_FALSE(ProcessStringLineFillMaps(S0, EncryptMap, DecryptMap));
 
-    ProccesInputK(EncryptMap, DecryptMap);
-     ReadUserInputNum(IfsK, K);
+    std::string S1("a a");
+    EXPECT_TRUE(ProcessStringLineFillMaps(S1, EncryptMap, DecryptMap));
 
+    std::string S2("a a a");
+    EXPECT_FALSE(ProcessStringLineFillMaps(S2, EncryptMap, DecryptMap));
+
+    std::string S3("1 a");
+    EXPECT_FALSE(ProcessStringLineFillMaps(S3, EncryptMap, DecryptMap));
+
+    std::string S4("   ");
+    EXPECT_FALSE(ProcessStringLineFillMaps(S4, EncryptMap, DecryptMap));
+
+    std::string S5("a   ");
+    EXPECT_FALSE(ProcessStringLineFillMaps(S5, EncryptMap, DecryptMap));
+
+    std::string S6("a  12345678910 ");
+    EXPECT_FALSE(ProcessStringLineFillMaps(S6, EncryptMap, DecryptMap));
+
+    std::string S7("a 1234567891");
+    EXPECT_TRUE(ProcessStringLineFillMaps(S7, EncryptMap, DecryptMap));
+}
+
+TEST(Task01, TestAssignment)
+{
+    std::unordered_map<char, std::string> EncryptMap;
+    std::unordered_map<std::string, char> DecryptMap;
+    std::vector<std::string> EncryptedStrings;  // N
+    std::vector<std::string> DecryptedStrings;  // M)
+
+    TestAssignment(EncryptMap, DecryptMap, DecryptedStrings, EncryptedStrings);
+
+    for (const auto& EString : EncryptedStrings)
+    {
+        std::string OutputEncrString = BlueEncryption(EString, EncryptMap);
+        EXPECT_EQ(OutputEncrString, "ala bala0vh discoelectro proelectrocanah!");
+        std::printf("%s\n", OutputEncrString.c_str());
+    }
+
+
+    for (const auto& DString : DecryptedStrings)
+    {
+        std::string OutputDecString = BlueDecryption(DString, DecryptMap);
+        EXPECT_EQ(OutputDecString, "i am too cooL!");
+        std::printf("%s\n", OutputDecString.c_str());
+    }
 }
 
 

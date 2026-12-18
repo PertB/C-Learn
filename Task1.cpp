@@ -4,47 +4,21 @@
 #include <sstream>
 #include <string>
 #include <unordered_map>
-#include <string_view>
 
-
-void Test(
-    std::unordered_map<char, std::string>& EncryptMap,
-    std::unordered_map<std::string, char>& DecryptMap,
-    std::vector<std::string>& EncryptedStrings,  // N
-    std::vector<std::string>& DecriptedStrings)  // M)
-{
-    EncryptMap.insert({'i', "ala"});
-    EncryptMap.insert({'l', "bala"});
-    EncryptMap.insert({'d', "cana"});
-    EncryptMap.insert({'e', "h"});
-    EncryptMap.insert({'t', "disco"});
-    EncryptMap.insert({'o', "electro"});
-    EncryptMap.insert({'c', "pro"});
-    EncryptMap.insert({'a', "some"});
-
-    DecryptMap.insert({"ala", 'i'});
-    DecryptMap.insert({"bala", 'L'});
-    DecryptMap.insert({"cana", 'd'});
-    DecryptMap.insert({"h", 'e'});
-    DecryptMap.insert({"disco", 't'});
-    DecryptMap.insert({"electro", 'o'});
-    DecryptMap.insert({"pro", 'c'});
-    DecryptMap.insert({"some", 'a'});
-
-    DecriptedStrings.emplace_back("i l0ve to code!");
-
-    EncryptedStrings.emplace_back("ala somem discoelectroelectro proelectroelectrobala!");
-}
-
-void TestDecryptedString(std::string& DecryptedString)
-{
-
-}
 
 
 bool IsCharLetter(const char& Char)
 {
     if ((Char >= 'a' && Char <= 'z') || (Char >= 'A' && Char <= 'Z'))
+    {
+        return true;
+    }
+    return false;
+}
+
+bool IsCharCapital(const char& Char)
+{
+    if (Char >= 'A' && Char <= 'Z')
     {
         return true;
     }
@@ -95,7 +69,7 @@ std::string BlueEncryption(const std::string& DecriptedString, std::unordered_ma
 void RecurseDecrypt(
     const std::string& TestString,
     std::string& DecryptedString,
-    const std::unordered_map<std::string, char>& DecryptMap,
+    std::unordered_map<std::string, char>& DecryptMap,
     size_t& StringLength)
 {
     if (StringLength == 0)
@@ -108,7 +82,10 @@ void RecurseDecrypt(
     auto Itr = DecryptMap.find(TempString);
     if (Itr != DecryptMap.end())
     {
-        DecryptedString.push_back(Itr->second);
+
+        char DecryptedChar = Itr->second;
+
+        DecryptedString.push_back(DecryptedChar);
         return ;
     }
 
@@ -118,7 +95,7 @@ void RecurseDecrypt(
 }
 
 
-std::string BlueDecryption(const std::string& EncryptedString, const std::unordered_map<std::string, char>& DecryptMap)
+std::string BlueDecryption(const std::string& EncryptedString, std::unordered_map<std::string, char>& DecryptMap)
 {
     if (EncryptedString.empty() || EncryptedString.length() > 1000)
     {
@@ -155,16 +132,7 @@ std::string BlueDecryption(const std::string& EncryptedString, const std::unorde
         {
             CharIndex += TestStringLength;
         }
-
     }
-
-
-    // std::string DecryptedString;
-    // DecryptedString.reserve(DecryptedString.length() / 5);
-    //
-    // size_t StringLength = 10;
-    //
-    // RecurseDecrypt(EncryptedString, DecryptedString, DecryptMap, StringLength);
 
     return DecryptedString;
 }
@@ -191,11 +159,11 @@ bool ValidateInputStringLine(const std::string& Key, const std::string& Value)
         return false;
     }
 
-    if (!IsStringLetters(Value))
-    {
-        std::printf("Error Invalid Value - The Value must be a string with letters only.\n");
-        return false;
-    }
+    // if (!IsStringLetters(Value))
+    // {
+    //     std::printf("Error Invalid Value - The Value must be a string with letters only.\n");
+    //     return false;
+    // }
 
     if (Value.length() > 10)
     {
@@ -229,16 +197,77 @@ void PrintDecryptionMap(std::unordered_map<std::string, char>& DecryptMap)
     }
 }
 
-
-bool ProccesInputK(
+bool ProcessStringLineFillMaps(
+    std::string& InputStringLine,
     std::unordered_map<char, std::string>& EncryptMap,
     std::unordered_map<std::string, char>& DecryptMap)
 {
-    uint64_t K;
+    std::istringstream Iss(InputStringLine);
+    std::string Key;
+    std::string Value;
+    std::string Invalid;
+
+    if (!(Iss >> Key))
+    {
+        std::printf("ERROR Incorrect Input - The line must be whit two strings.");
+        return false;
+    }
+
+    if (!(Iss >> Value))
+    {
+        std::printf("ERROR Incorrect Input - The line must be whit two strings.");
+        return false;
+    }
+
+    if (Iss >> Invalid)
+    {
+        std::printf("ERROR Incorrect Input - The line must be whit two strings.");
+        return false;
+    }
+
+    if (!ValidateInputStringLine(Key, Value))
+    {
+        return false;
+    }
+    const auto Itr = EncryptMap.find(Key[0]);
+
+    if (Itr != EncryptMap.end())
+    {
+        std::printf(
+            "Warning Incorrect Input - The provided key exists. "
+            "Existing %c -> %s will be overwritten with the new one %c -> %s.\n",
+            Itr->first, Itr->second.c_str(), Key[0], Value.c_str());
+    }
+
+    bool bIsKeyCapital = IsCharCapital(Key[0]);
+
+    EncryptMap.insert({Key[0], Value});
+
+    if (bIsKeyCapital)
+    {
+        char K = Key[0] + 32;
+        EncryptMap.insert({K, Value});
+    }
+    else
+    {
+        char K = Key[0] - 32;
+        EncryptMap.insert({K, Value});
+    }
+
+    DecryptMap.insert({Value, Key[0]});
+
+    return true;
+}
+
+bool ProcessInputK(
+        std::unordered_map<char, std::string>& EncryptMap,
+        std::unordered_map<std::string, char>& DecryptMap)
+{
+    size_t K;
     std::cin >> K;
 
     // проверявам дали входа е цяло положително число
-    if (std::cin.fail())
+    if (std::cin.fail() || K == 0)
     {
         std::printf("Warning Incorrect Input for K - The Number K must be a positive integer\n");
         return false;
@@ -248,43 +277,25 @@ bool ProccesInputK(
 
     for (size_t I = 0; I < K; ++I)
     {
-        std::string Input;
-        std::getline(std::cin, Input);
+        std::string InputString;
+        std::getline(std::cin, InputString);
 
-        std::istringstream Iss(Input);
-        std::string Key;
-        std::string Value;
-        Iss >> Key >> Value;
-
-    if (!ValidateInputStringLine(Key, Value))
-    {
-        return false;
-    }
-        const auto Itr = EncryptMap.find(Key[0]);
-
-        if (Itr != EncryptMap.end())
+        if (!ProcessStringLineFillMaps(InputString, EncryptMap, DecryptMap))
         {
-            std::printf(
-                "Warning Incorrect Input - The provided key exists. "
-                "Existing %c -> %s will be overwritten with the new one %c -> %s.\n",
-                Itr->first, Itr->second.c_str(), Key[0], Value.c_str());
+            return false;
         }
 
-        EncryptMap.insert({Key[0], Value});
-        DecryptMap.insert({Value, Key[0]});
-
     }
-
     return true;
 }
 
-bool ProccesInputN(std::vector<std::string>& DecryptedStrings)
+bool ProcessInputN(std::vector<std::string>& DecryptedStrings)
 {
-    uint64_t N;
+    size_t N;
     std::cin >> N;
 
     // проверявам дали входа е цяло положително число
-    if (std::cin.fail())
+    if (std::cin.fail() || N == 0)
     {
         std::printf("Warning Incorrect Input for N - The Number N must be a positive integer.\n");
         return false;
@@ -296,28 +307,28 @@ bool ProccesInputN(std::vector<std::string>& DecryptedStrings)
 
     for (size_t I = 0; I < N; ++I)
     {
-        std::string Input;
-        std::getline(std::cin, Input);
+        std::string InputString;
+        std::getline(std::cin, InputString);
 
-        if (Input.length() > 1000)
+        if (InputString.length() > 1000)
         {
             std::printf("Warning Incorrect Input for N - The string must be less than 1000 characters.\n");
             return false;
         }
 
-        DecryptedStrings.push_back(Input);
+        DecryptedStrings.push_back(InputString);
     }
 
     return true;
 }
 
-bool ProccesInputM(std::vector<std::string>& EncryptedStrings)
+bool ProcessInputM(std::vector<std::string>& EncryptedStrings)
 {
-    uint64_t M;
+    size_t M;
     std::cin >> M;
 
     // проверявам дали входа е цяло положително число
-    if (std::cin.fail())
+    if (std::cin.fail() || M == 0)
     {
         std::printf("Warning Incorrect Input for M - The Number M must be a positive integer.\n");
         return false;
@@ -329,22 +340,74 @@ bool ProccesInputM(std::vector<std::string>& EncryptedStrings)
 
     for (size_t I = 0; I < M; ++I)
     {
-        std::string Input;
-        std::getline(std::cin, Input);
+        std::string InputString;
+        std::getline(std::cin, InputString);
 
-        if (Input.length() > 1000)
+        if (InputString.length() > 1000)
         {
             std::printf("Warning Incorrect Input for M - The string must be less than 1000 characters.\n");
             return false;
         }
 
-        EncryptedStrings.push_back(Input);
+        EncryptedStrings.push_back(InputString);
     }
 
     return true;
 }
 
+void TestAssignment(
+    std::unordered_map<char, std::string>& EncryptMap,
+    std::unordered_map<std::string, char>& DecryptMap,
+    std::vector<std::string>& EncryptedStrings,  // N
+    std::vector<std::string>& DecryptedStrings)  // M)
+{
 
+    std::string S0("i ala");
+    std::string S1("l bala");
+    std::string S2("d cana");
+    std::string S3("e h");
+    std::string S4("t disco");
+    std::string S5("o electro");
+    std::string S6("c pro");
+    std::string S7("a some");
+
+    ProcessStringLineFillMaps(S0, EncryptMap, DecryptMap);
+    ProcessStringLineFillMaps(S1, EncryptMap, DecryptMap);
+    ProcessStringLineFillMaps(S2, EncryptMap, DecryptMap);
+    ProcessStringLineFillMaps(S3, EncryptMap, DecryptMap);
+    ProcessStringLineFillMaps(S4, EncryptMap, DecryptMap);
+    ProcessStringLineFillMaps(S5, EncryptMap, DecryptMap);
+    ProcessStringLineFillMaps(S6, EncryptMap, DecryptMap);
+    ProcessStringLineFillMaps(S7, EncryptMap, DecryptMap);
+
+    DecryptedStrings.emplace_back("i l0ve to code!");
+    EncryptedStrings.emplace_back("ala somem discoelectroelectro proelectroelectrobala!");
+}
+
+void TestAssignment1(
+    std::unordered_map<char, std::string>& EncryptMap,
+    std::unordered_map<std::string, char>& DecryptMap,
+    std::vector<std::string>& EncryptedStrings,  // N
+    std::vector<std::string>& DecryptedStrings)  // M)
+{
+    //My life for Aiur!
+    //Ay Bfe cor Ad
+
+    std::string S0("M bangaranga");
+    std::string S1("y lqlqlq");
+    std::string s2("L tralala");
+    std::string s3("A &lkjn");
+    std::string s4("r ooooops");
+
+    ProcessStringLineFillMaps(S0, EncryptMap, DecryptMap);
+    ProcessStringLineFillMaps(S1, EncryptMap, DecryptMap);
+    ProcessStringLineFillMaps(s2, EncryptMap, DecryptMap);
+    ProcessStringLineFillMaps(s3, EncryptMap, DecryptMap);
+
+    //"vy Bfe cor Ad"//
+    DecryptedStrings.emplace_back("My life for Aiur!");
+    EncryptedStrings.emplace_back("bangarangalqlqlq tralalaife for &lkjniur!");
+}
 
 int main()
 {
@@ -354,47 +417,51 @@ int main()
     std::vector<std::string> DecryptedStrings;  // N
     std::vector<std::string> EncryptedStrings;  // M
 
-    // if (!ProccesInputK(EncryptionMap, DecryptionMap))
+    // if (!ProcessInputK(EncryptMap, DecryptMap))
     // {
     //     return 1;
     // }
     //
-    // if (EncryptionMap.empty())
+    // if (EncryptMap.empty())
     // {
     //     std::printf("EncryptionMap is empty\n");
     //     return 1;
     // }
     //
-    // PrintEncriptionMap(EncryptionMap);
-    // PrintDecryptionMap(DecryptionMap);
-    //
-    // if (!ProccesInputN(DecryptionStrings))
+    // if (!ProcessInputN(DecryptedStrings))
     // {
     //     return 1;
     // }
     //
-    // if (!ProccesInputM(EncryptionStrings))
+    // if (!ProcessInputM(EncryptedStrings))
     // {
     //     return 1;
     // }
 
-    Test(EncryptMap, DecryptMap, DecryptedStrings, EncryptedStrings);
+    TestAssignment(EncryptMap, DecryptMap,  EncryptedStrings, DecryptedStrings);
+
+    for (const auto& DString : DecryptedStrings)
+    {
+        std::string OutputEncrString = BlueEncryption(DString, EncryptMap);
+        std::printf("%s\n", OutputEncrString.c_str());
+    }
 
 
     for (const auto& EString : EncryptedStrings)
     {
-        std::string OutputEncrString = BlueEncryption(EString, EncryptMap);
-        std::printf("%s\n", OutputEncrString.c_str());
+        std::string OutputDecrString = BlueDecryption(EString, DecryptMap);
+        std::printf("%s\n", OutputDecrString.c_str());
     }
 
-    for (const auto& DString : DecryptedStrings)
-    {
-        std::string  OutputDecString = BlueDecryption(DString, DecryptMap);
-        std::printf("%s\n", OutputDecString.c_str());
-    }
 
-   // PrintEncriptionMap(EncryptionMap);
-   // PrintDecryptionMap(DecryptionMap);
+
+    // std::printf("\n============================================\n");
+    //
+    // PrintEncriptionMap(EncryptMap);
+    //
+    // std::printf("\n============================================\n");
+    //
+    // PrintDecryptionMap(DecryptMap);
 
     return 0;
 }
