@@ -70,22 +70,21 @@ TEST(Task01, TestAssignment)
     std::vector<std::string> EncryptedStrings;  // N
     std::vector<std::string> DecryptedStrings;  // M)
 
-    TestAssignment(EncryptMap, DecryptMap, DecryptedStrings, EncryptedStrings);
-
-    for (const auto& EString : EncryptedStrings)
-    {
-        std::string OutputEncrString = BlueEncryption(EString, EncryptMap);
-        EXPECT_EQ(OutputEncrString, "ala bala0vh discoelectro proelectrocanah!");
-        std::printf("%s\n", OutputEncrString.c_str());
-    }
-
+    TestAssignment(EncryptMap, DecryptMap, EncryptedStrings, DecryptedStrings);
 
     for (const auto& DString : DecryptedStrings)
     {
-        std::string OutputDecString = BlueDecryption(DString, DecryptMap);
-        EXPECT_EQ(OutputDecString, "i am too cooL!");
-        std::printf("%s\n", OutputDecString.c_str());
+        std::string OutputEnccrString = BlueEncryption(DString, EncryptMap);
+        EXPECT_EQ(OutputEnccrString, "ala bala0vh discoelectro proelectrocanah!");
+        std::printf("%s\n", OutputEnccrString.c_str());
+    }
+
+
+    for (const auto& EString : EncryptedStrings)
+    {
+        std::string OutputDecrString = BlueDecryption(EString, DecryptMap);
+        EXPECT_EQ(OutputDecrString, "i am too cool!");
+        std::printf("%s\n", OutputDecrString.c_str());
     }
 }
-
 
