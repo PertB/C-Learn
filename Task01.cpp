@@ -13,6 +13,7 @@ bool IsCharLetter(const char& Char)
     {
         return true;
     }
+
     return false;
 }
 
@@ -22,6 +23,7 @@ bool IsCharCapital(const char& Char)
     {
         return true;
     }
+
     return false;
 }
 
@@ -292,6 +294,7 @@ bool ProcessInputK(
         }
 
     }
+
     return true;
 }
 
@@ -458,8 +461,6 @@ int main()
         std::string OutputDecrString = BlueDecryption(EString, DecryptMap);
         std::printf("%s\n", OutputDecrString.c_str());
     }
-
-
 
     // std::printf("\n============================================\n");
     //

@@ -2,7 +2,7 @@
 #include <iostream>
 #include "gtest/gtest.h"
 #define main Task1Main
-#include "Task1.cpp"
+#include "Task01.cpp"
 #undef main
 
 //https://stackoverflow.com/questions/47664294/use-googletest-with-a-function-that-gets-input-from-user-via-stdcin

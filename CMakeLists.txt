@@ -15,8 +15,11 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(googletest)
 
-add_executable(Learning Task1.cpp)
+add_executable(Task01 Task01.cpp)
+add_executable(Task02 Task02.cpp)
 
-add_executable(LearningTests Task1Test.cpp)
+add_executable(Task01Tests Task01Test.cpp)
+add_executable(Task02Tests Task02Test.cpp)
 
-target_link_libraries(LearningTests PRIVATE GTest::gtest_main)
+target_link_libraries(Task01Tests PRIVATE GTest::gtest_main)
+target_link_libraries(Task02Tests PRIVATE GTest::gtest_main)
