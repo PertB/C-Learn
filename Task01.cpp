@@ -304,13 +304,19 @@ bool ProcessInputN(std::vector<std::string>& DecryptedStrings)
     std::cin >> N;
 
     // проверявам дали входа е цяло положително число
-    if (std::cin.fail() || N == 0)
+    if (std::cin.fail())
     {
         std::printf("Warning Incorrect Input for N - The Number N must be a positive integer.\n");
         return false;
     }
 
     std::cin.ignore();
+
+    if (N <= 0)
+    {
+        std::printf("Warning Incorrect Input for N - The Number N must be a positive integer\n");
+        return false;
+    }
 
     DecryptedStrings.reserve(N);
 
@@ -337,13 +343,19 @@ bool ProcessInputM(std::vector<std::string>& EncryptedStrings)
     std::cin >> M;
 
     // проверявам дали входа е цяло положително число
-    if (std::cin.fail() || M == 0)
+    if (std::cin.fail())
     {
         std::printf("Warning Incorrect Input for M - The Number M must be a positive integer.\n");
         return false;
     }
 
     std::cin.ignore();
+
+    if (M <= 0)
+    {
+        std::printf("Warning Incorrect Input for M - The Number M must be a positive integer\n");
+        return false;
+    }
 
     EncryptedStrings.reserve(M);
 
