@@ -4,30 +4,30 @@ using namespace std;
 
 int main()
 {
-    int a, b, c, d, e, counter = 1, e1;
+    int a, b, c, d, e;
     cin >> a >> b >> c >> d >> e;
 
-    e1 = e - a;
-    if (e1 < b || e1 == 0) {
+    if ((a + b) > e) {
 
-        counter++;
-        e1 = e;
+        cout << 4 << endl;
+        return 0;
     }
-    e1 = e1 - b;
-    if (e1 < c || e1 == 0) {
 
-        counter++;
-        e1 = e;
+    // a + b  <= e
+    if ((b + c) > e){
+
+       cout << 3 << endl;
+       return 0;
     }
-    e1 = e1 - c;
-    if (e1 < d || e1 == 0) {
 
-        counter++;
-        e1 = e;
+    // b + c <= e
+    if ((c + d) > e){
+
+        cout << 2 << endl;
+        return 0;
     }
-    e1 = e1 - d;
 
-    cout << counter << endl;
+    cout << 1 << endl;
 
     return 0;
 }
