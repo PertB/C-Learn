@@ -18,7 +18,36 @@ bool IsNeighboorPossible(
     return true;
 }
 
-void TestStirng(std::string& TestString, )
+void TestStirng(std::string& TestString, std::unordered_map<std::string, std::pair<size_t, bool>>& WordsMap)
+{
+
+    if (TestString.size() == 2)
+    {
+        auto Itr = WordsMap.find(TestString);
+        if (Itr != WordsMap.end())
+        {
+            Itr->second.second = true;
+        }
+
+        auto ItrInverse = WordsMap.find({TestString[1], TestString[0]});
+        if (ItrInverse != WordsMap.end())
+        {
+            ItrInverse->second.second = true;
+        }
+    }
+
+    else
+    {
+
+
+
+
+
+    }
+
+
+
+}
 
 
 // !!! За да се ползва тази функция трябва да е гарантирано че съседа е валиден, иначе лошо
