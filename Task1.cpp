@@ -263,17 +263,23 @@ bool ProcessInputK(
         std::unordered_map<char, std::string>& EncryptMap,
         std::unordered_map<std::string, char>& DecryptMap)
 {
-    size_t K;
+    int64_t K;
     std::cin >> K;
 
     // проверявам дали входа е цяло положително число
-    if (std::cin.fail() || K == 0)
+    if (std::cin.fail())
     {
         std::printf("Warning Incorrect Input for K - The Number K must be a positive integer\n");
         return false;
     }
 
     std::cin.ignore();
+
+    if (K <= 0)
+    {
+        std::printf("Warning Incorrect Input for K - The Number K must be a positive integer\n");
+        return false;
+    }
 
     for (size_t I = 0; I < K; ++I)
     {
@@ -291,7 +297,7 @@ bool ProcessInputK(
 
 bool ProcessInputN(std::vector<std::string>& DecryptedStrings)
 {
-    size_t N;
+    int64_t N;
     std::cin >> N;
 
     // проверявам дали входа е цяло положително число
@@ -324,7 +330,7 @@ bool ProcessInputN(std::vector<std::string>& DecryptedStrings)
 
 bool ProcessInputM(std::vector<std::string>& EncryptedStrings)
 {
-    size_t M;
+    int64_t M;
     std::cin >> M;
 
     // проверявам дали входа е цяло положително число
@@ -417,28 +423,28 @@ int main()
     std::vector<std::string> DecryptedStrings;  // N
     std::vector<std::string> EncryptedStrings;  // M
 
-    // if (!ProcessInputK(EncryptMap, DecryptMap))
-    // {
-    //     return 1;
-    // }
-    //
-    // if (EncryptMap.empty())
-    // {
-    //     std::printf("EncryptionMap is empty\n");
-    //     return 1;
-    // }
-    //
-    // if (!ProcessInputN(DecryptedStrings))
-    // {
-    //     return 1;
-    // }
-    //
-    // if (!ProcessInputM(EncryptedStrings))
-    // {
-    //     return 1;
-    // }
+    if (!ProcessInputK(EncryptMap, DecryptMap))
+    {
+        return 1;
+    }
 
-    TestAssignment(EncryptMap, DecryptMap,  EncryptedStrings, DecryptedStrings);
+    if (EncryptMap.empty())
+    {
+        std::printf("EncryptionMap is empty\n");
+        return 1;
+    }
+
+    if (!ProcessInputN(DecryptedStrings))
+    {
+        return 1;
+    }
+
+    if (!ProcessInputM(EncryptedStrings))
+    {
+        return 1;
+    }
+
+    //TestAssignment(EncryptMap, DecryptMap,  EncryptedStrings, DecryptedStrings);
 
     for (const auto& DString : DecryptedStrings)
     {
