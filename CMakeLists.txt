@@ -17,7 +17,8 @@ FetchContent_MakeAvailable(googletest)
 
 add_executable(Task01 Task01.cpp)
 add_executable(Task02 Task02.cpp)
-add_executable(Niya01 Niya01.cpp)
+add_executable(Niya_package_2022 TasksNiya/Niya_package_2022.cpp)
+add_executable(Niya_shrink_2024 TasksNiya/Niya_shrink_2024.cpp)
 
 add_executable(Task01Tests Task01Test.cpp)
 add_executable(Task02Tests Task02Test.cpp)
