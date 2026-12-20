@@ -4,13 +4,89 @@
 #include <unordered_map>
 #include <vector>
 
-
-bool IsNeighboorPossible(
-    const size_t MaxN,
-    const size_t MaxM,
-    const std::array<int64_t, 2>& Candidate)
+struct KCellPosition
 {
-    if (Candidate[0] > MaxN || Candidate[1] > MaxM || Candidate[0] < 0 || Candidate[1] < 0)
+    int64_t N = -1;
+    int64_t M = -1;
+
+    [[nodiscard]] bool IsValid() const { return N < 0 || M < 0; }
+
+    bool operator==(const KCellPosition& Other) const { return N == Other.N && M == Other.M; }
+
+};
+
+struct КNeighbor
+{
+    int64_t CellIndex = -1;
+    bool IsVisited = false;
+};
+
+
+struct KCell
+{
+    KCellPosition Position;
+
+    bool IsVisited = false;
+
+    std::vector<КNeighbor> Neighbors;
+
+    KCell() = default;
+
+    KCell(const KCellPosition& Position) : Position(Position) {}
+
+    void AddUniqueNeighbor(const КNeighbor& Neighbor)
+    {
+
+        for (const auto& N : Neighbors)
+        {
+            if (N.CellIndex == Neighbor.CellIndex)
+            {
+                return;
+            }
+        }
+
+        Neighbors.push_back(Neighbor);
+    };
+
+    bool MarkNeighborVisited(const КNeighbor& Neighbor)
+    {
+        for (auto& N : Neighbors)
+        {
+            if (N.CellIndex == Neighbor.CellIndex)
+            {
+                N.IsVisited = true;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    [[nodiscard]] bool ContainNeighbor(const int64_t Neighbor) const
+    {
+        for (const auto& N : Neighbors)
+        {
+            if (N.CellIndex == Neighbor)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    bool operator==(const KCell& Other) const { return Position == Other.Position; }
+};
+
+
+
+bool IsNeighborPossible(
+    const int64_t CandidateN,
+    const int64_t CandidateM,
+    const int64_t MaxN,
+    const int64_t MaxM)
+{
+    if (CandidateN > MaxN || CandidateM > MaxM || CandidateN < 0 || CandidateM < 0)
     {
        return false;
     }
@@ -18,113 +94,130 @@ bool IsNeighboorPossible(
     return true;
 }
 
-void TestStirng(std::string& TestString, std::unordered_map<std::string, std::pair<size_t, bool>>& WordsMap)
+void TryToFindString(std::string& TestString, std::unordered_map<std::string, std::pair<size_t, bool>>& WordsMap)
 {
+    const auto Itr = WordsMap.find(TestString);
 
-    if (TestString.size() == 2)
+    if ( Itr != WordsMap.end())
     {
-        auto Itr = WordsMap.find(TestString);
-        if (Itr != WordsMap.end())
-        {
-            Itr->second.second = true;
-        }
-
-        auto ItrInverse = WordsMap.find({TestString[1], TestString[0]});
-        if (ItrInverse != WordsMap.end())
-        {
-            ItrInverse->second.second = true;
-        }
+       Itr->second.second = true;
     }
-
-    else
-    {
-
-
-
-
-
-    }
-
-
-
 }
 
 
-// !!! За да се ползва тази функция трябва да е гарантирано че съседа е валиден, иначе лошо
-char GetNeighboorData(const size_t IndexN, const size_t IndexM, const std::vector<std::vector<char>>& Table)
-{
-    return Table[IndexN][IndexM];
-}
 
 bool IsCellEmpty(const char Char)
 {
     return Char == ' ';
 }
 
+int64_t FindOrCreateCell(std::vector<KCell>& Cells, int64_t CandidateN, int64_t CandidateM)
+{
+
+    for (size_t I = 0; I < Cells.size(); ++I)
+    {
+        if (Cells[I].Position.N == CandidateN && Cells[I].Position.M == CandidateM)
+        {
+            return I;
+        }
+    }
+
+    Cells.emplace_back(KCellPosition{CandidateN, CandidateM});
+
+    return (int64_t)Cells.size() - 1;
+}
 
 
-
-void AddCandidates(
+void CreateNeighbors(
     const int64_t MaxN,
     const int64_t MaxM,
-    const int64_t IndexN,
-    const int64_t IndexM,
-    std::queue<std::array<int64_t, 2>>& Candidates,
-    std::vector<std::vector<bool>>& Visited)
+    const int64_t CellIndex,
+    std::vector<KCell>& Cells,
+    const std::vector<std::vector<char>>& Table)
 {
-    const std::array<int64_t, 2> C0 = {IndexN - 1, IndexM - 1};
-    const std::array<int64_t, 2> C1 = {IndexN - 1, IndexM};
-    const std::array<int64_t, 2> C2 = {IndexN - 1, IndexM + 1};
-    const std::array<int64_t, 2> C3 = {IndexN,     IndexM - 1};
-    const std::array<int64_t, 2> C4 = {IndexN,     IndexM + 1};
-    const std::array<int64_t, 2> C5 = {IndexN + 1, IndexM - 1};
-    const std::array<int64_t, 2> C6 = {IndexN + 1, IndexM};
-    const std::array<int64_t, 2> C7 = {IndexN + 1, IndexM + 1};
+    int64_t Candidate0N = Cells[CellIndex].Position.N - 1;
+    int64_t Candidate0M = Cells[CellIndex].Position.M;
 
-    if (IsNeighboorPossible(MaxN, MaxM, C0) && Visited[C0[0]][C0[1] == false])
+    int64_t Candidate1N = Cells[CellIndex].Position.N + 1;
+    int64_t Candidate1M = Cells[CellIndex].Position.M;
+
+    int64_t Candidate2N = Cells[CellIndex].Position.N;
+    int64_t Candidate2M = Cells[CellIndex].Position.M + 1;
+
+    int64_t Candidate3N = Cells[CellIndex].Position.N;
+    int64_t Candidate3M = Cells[CellIndex].Position.M - 1;
+
+    if (IsNeighborPossible(Candidate0N, Candidate0M, MaxN, MaxM))
     {
-       Candidates.push(C0);
+        if (Table[Candidate0N][Candidate0M] != ' ')
+        {
+            const int64_t NeighborIndex = FindOrCreateCell(Cells, Candidate0N, Candidate0M);
+
+           КNeighbor Neighbor = {NeighborIndex, false};
+
+            if (Cells[CellIndex].ContainNeighbor(NeighborIndex))
+            {
+                Neighbor.IsVisited = true;
+            }
+
+            Cells[CellIndex].AddUniqueNeighbor(Neighbor);
+        }
     }
 
-    if (IsNeighboorPossible(MaxN, MaxM, C1) && Visited[C1[0]][C1[1] == false])
+    if (IsNeighborPossible(Candidate1N, Candidate1M, MaxN, MaxM))
     {
-        Candidates.push(C1);
+        if (Table[Candidate1N][Candidate1M] != ' ')
+        {
+            const int64_t NeighborIndex = FindOrCreateCell(Cells, Candidate1N, Candidate1M);
+
+            КNeighbor Neighbor = {NeighborIndex, false};
+
+            if (Cells[CellIndex].ContainNeighbor(NeighborIndex))
+            {
+                Neighbor.IsVisited = true;
+            }
+
+            Cells[CellIndex].AddUniqueNeighbor(Neighbor);
+        }
     }
 
-    if (IsNeighboorPossible(MaxN, MaxM, C2) && Visited[C2[0]][C2[1] == false])
+    if (IsNeighborPossible(Candidate2N, Candidate2M, MaxN, MaxM))
     {
-        Candidates.push(C2);
+        if (Table[Candidate1N][Candidate2M] != ' ')
+        {
+            const int64_t NeighborIndex = FindOrCreateCell(Cells, Candidate2N, Candidate2M);
+
+            КNeighbor Neighbor = {NeighborIndex, false};
+
+            if (Cells[CellIndex].ContainNeighbor(NeighborIndex))
+            {
+                Neighbor.IsVisited = true;
+            }
+
+            Cells[CellIndex].AddUniqueNeighbor(Neighbor);
+        }
     }
 
-    if (IsNeighboorPossible(MaxN, MaxM, C3) && Visited[C3[0]][C3[1] == false])
+    if (IsNeighborPossible(Candidate3N, Candidate3M, MaxN, MaxM))
     {
-        Candidates.push(C3);
-    }
+        if (Table[Candidate1N][Candidate1M] != ' ')
+        {
+            const int64_t NeighborIndex = FindOrCreateCell(Cells, Candidate3N, Candidate3M);
 
-    if (IsNeighboorPossible(MaxN, MaxM, C4) && Visited[C4[0]][C4[1] == false])
-    {
-        Candidates.push(C4);
-    }
+            КNeighbor Neighbor = {NeighborIndex, false};
 
-    if (IsNeighboorPossible(MaxN, MaxM, C5) && Visited[C5[0]][C5[1] == false])
-    {
-        Candidates.push(C5);
-    }
+            if (Cells[CellIndex].ContainNeighbor(NeighborIndex))
+            {
+                Neighbor.IsVisited = true;
+            }
 
-    if (IsNeighboorPossible(MaxN, MaxM, C6) && Visited[C6[0]][C6[1] == false])
-    {
-        Candidates.push(C6);
-    }
-
-    if (IsNeighboorPossible(MaxN, MaxM, C7) && Visited[C7[0]][C7[1] == false])
-    {
-        Candidates.push(C7);
+            Cells[CellIndex].AddUniqueNeighbor(Neighbor);
+        }
     }
 }
 
-bool ProcessTable(const std::vector<std::vector<char>>& Table, std::vector<std::string>& Words)
+bool ValidateTableAndWords(const std::vector<std::vector<char>>& Table, std::vector<std::string>& Words)
 {
-
     if (Table.empty())
     {
         std::printf("Warning Incorrect Input - Table is empty.\n");
@@ -137,68 +230,103 @@ bool ProcessTable(const std::vector<std::vector<char>>& Table, std::vector<std::
         return false;
     }
 
-    std::unordered_map<std::string, std::pair<size_t, bool>> WordsMap;
+    return true;
+}
+
+void InitWordMap(std::unordered_map<std::string, std::pair<size_t, bool>>& WordsMap, std::vector<std::string>& Words)
+{
     WordsMap.reserve(Words.size());
 
-    // правя ънордер мап пазя думата фалсе и ако я нмаеря правя тру пазя и
-    // индекса накрая ще обходя картата и ще запиша само тези които ги има ще сортирам по индекс и ще изтрия от вектора със свап по последнияте лементи
     for (size_t Index = 0; Index < Words.size(); ++Index)
     {
         std::pair<std::string, std::pair<size_t, bool>> Word(Words[Index], {Index, false});
         WordsMap.insert(Word);
     }
+}
 
+
+
+void SearchForCell(
+    const KCellPosition& CellPosition,
+    const std::unordered_map<std::string, std::pair<size_t, bool>>& WordsMap,
+    const std::vector<std::vector<char>>& Table)
+{
     const int64_t MaxN = (int64_t)Table.size() - 1;
     const int64_t MaxM = (int64_t)Table[0].size() - 1;
 
+    std::vector<std::vector<size_t>> NumVisited;
+    NumVisited.reserve(MaxN);
 
-    std::vector<std::vector<bool>> Visited;
-    Visited.resize(Table.size());
-
-    for (size_t IndexN = 0; IndexN < Table.size(); ++IndexN)
+    for (size_t Index = 0; Index < MaxN; ++Index)
     {
-        Visited.emplace_back(std::vector<bool>(Table[0].size(), false));
+        NumVisited.emplace_back(std::vector<size_t>(MaxM, 0));
     }
+
+    std::vector<KCell> Cells;
+    Cells.reserve(MaxN * MaxM);
 
     std::string TestString;
 
-    std::queue<std::array<int64_t, 2>> Candidates;
-
-    AddCandidates(MaxN, MaxM, 0, 0, Candidates, Visited);
-
-    if (Table[0][0] != ' ')
+    if (Table[CellPosition.N][CellPosition.M] == ' ')
     {
-        TestString.push_back(Table[0][0]);
+        return;
     }
 
-    while (Candidates.empty())
+    KCell StartCell(CellPosition);
+    Cells.push_back(StartCell);
+
+    int64_t StartCellIndex = 0;
+
+    TestString.push_back(Table[CellPosition.N][CellPosition.M]);
+
+    CreateNeighbors(MaxN, MaxM, StartCellIndex, Cells, Table);
+
+    std::queue<КNeighbor> Queue;
+
+    std::vector<КNeighbor>& StartCellNeighbors = StartCell.Neighbors;
+
+    for (const auto& Neighbor : StartCellNeighbors)
     {
+        Queue.push(Neighbor);
+    }
 
-        const std::array<int64_t, 2>& CurrentCell = Candidates.front();
+    while (!Queue.empty())
+    {
+        const КNeighbor& Neighbor = Queue.front();
 
-        const char Cell = Visited[CurrentCell[0]][CurrentCell[1]] = true;
+        KCell& Cell = Cells[Neighbor.CellIndex];
 
-        if (Cell != ' ')
+        const char Char = Table[Cell.Position.N][Cell.Position.M];
+
+        if ( Char == ' ')
         {
-            TestString.push_back(Cell);
-            if (TestString.size() >= 2)
-            {
-                // тествам отпред назад и отзад напред
-            }
+            std::printf("ERROR Char can't be ' '");
         }
 
-        else
-        {
-            TestString.clear();
-        }
-
-
-
+        TestString.push_back(Char);
 
 
 
 
     }
+
+
+}
+
+bool ProcessTable(const std::vector<std::vector<char>>& Table, std::vector<std::string>& Words)
+{
+
+    if (!ValidateTableAndWords(Table, Words))
+    {
+        return false;
+    }
+
+    // правя ънордер мап пазя думата фалсе и ако я нмаеря правя тру пазя и
+    // индекса накрая ще обходя картата и ще запиша само тези които ги има ще сортирам по индекс и ще изтрия от вектора със свап по последнияте лементи
+    std::unordered_map<std::string, std::pair<size_t, bool>> WordsMap;
+
+
+
 
 
 
