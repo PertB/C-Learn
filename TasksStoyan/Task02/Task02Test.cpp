@@ -1,7 +1,7 @@
 #include <iostream>
 #include "gtest/gtest.h"
 #define main Task2Main
-#include "Task02.cpp"
+#include "../../Task02.cpp"
 #undef main
 
 
