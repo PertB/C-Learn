@@ -1,41 +1,93 @@
+#include <algorithm>
 #include <array>
 #include <iostream>
 #include <queue>
 #include <unordered_map>
 #include <vector>
 
-struct KPosition
+
+bool IsNeighborPosible(
+    const int64_t NeighborN,
+    const int64_t NeighborM,
+    const int64_t MaxN,
+    const int64_t MaxM,
+    const std::vector<std::vector<char>>& Table,
+    std::vector<std::array<int64_t, 2>>& VisitedCells)
 {
-    int64_t N = -1;
-    int64_t M = -1;
 
-    KPosition() = default;
-
-    KPosition(int64_t Position)
+    if (NeighborN > MaxN || NeighborM > MaxM || NeighborN < 0 || NeighborM < 0)
     {
-        N = Position / 10;
-        M = Position % 10;
+        return false;
     }
 
-    [[nodiscard]] bool IsValid() const { return N < 0 || M < 0; }
+    const std::array<int64_t, 2> Neighbor{NeighborN, NeighborM};
 
-    bool operator==(const KPosition& Other) const { return N == Other.N && M == Other.M; }
-};
-
-
-bool IsNeighborPossible(
-    const int64_t CandidateN,
-    const int64_t CandidateM,
-    const int64_t MaxN,
-    const int64_t MaxM)
-{
-    if (CandidateN > MaxN || CandidateM > MaxM || CandidateN < 0 || CandidateM < 0)
+    if (std::ranges::find(VisitedCells, Neighbor) != VisitedCells.end())
     {
-       return false;
+        return false;
+    }
+
+    if (Table[NeighborN][NeighborM] == ' ')
+    {
+        return false;
     }
 
     return true;
 }
+
+
+std::string ProcessNeighbor(
+    const int64_t CurrentrN,
+    const int64_t CurrentM,
+    const int64_t MaxN,
+    const int64_t MaxM,
+    const std::vector<std::vector<char>>& Table,
+    std::vector<std::array<int64_t, 2>>& Visited,
+    std::string& TestString,
+    std::unordered_map<std::string,
+    std::pair<int64_t, bool>>& WordsMap)
+{
+    Visited.push_back({CurrentrN, CurrentM});
+
+    TestString.push_back(Table[CurrentrN][CurrentM]);
+
+    printf("%s\n", TestString.c_str());
+
+    if (WordsMap.find(TestString) != WordsMap.end())
+    {
+        WordsMap[TestString].second = true;
+    }
+
+    bool bUp = IsNeighborPosible(CurrentrN + 1, CurrentM, MaxN, MaxM, Table, Visited);
+    bool bDown = IsNeighborPosible(CurrentrN - 1, CurrentM, MaxN, MaxM, Table, Visited);
+    bool bLeft = IsNeighborPosible(CurrentrN, CurrentM - 1 , MaxN, MaxM, Table, Visited);
+    bool bRight = IsNeighborPosible(CurrentrN, CurrentM + 1 , MaxN, MaxM, Table, Visited);
+
+    if (bUp)
+    {
+        ProcessNeighbor(CurrentrN + 1, CurrentM, MaxN, MaxM, Table, Visited, TestString, WordsMap);
+    }
+
+    if (bDown)
+    {
+        ProcessNeighbor(CurrentrN - 1, CurrentM, MaxN, MaxM, Table, Visited, TestString, WordsMap);
+    }
+
+    if (bLeft)
+    {
+        ProcessNeighbor(CurrentrN, CurrentM - 1, MaxN, MaxM, Table, Visited, TestString, WordsMap);
+    }
+
+    if (bRight)
+    {
+        ProcessNeighbor(CurrentrN, CurrentM + 1, MaxN, MaxM, Table, Visited, TestString, WordsMap);
+    }
+
+    TestString.pop_back();
+
+    return TestString;
+}
+
 
 void TryToFindString(std::string& TestString, std::unordered_map<std::string, std::pair<size_t, bool>>& WordsMap)
 {
@@ -47,64 +99,6 @@ void TryToFindString(std::string& TestString, std::unordered_map<std::string, st
     }
 }
 
-void TryToAddNeighbor(
-    const int64_t MaxN,
-    const int64_t MaxM,
-    const int64_t CandidateN,
-    const int64_t CandidateM,
-    const int64_t CellPosition,
-    std::vector<std::vector<int64_t>>& Neighbors,
-    const std::vector<std::vector<char>>& Table,
-    std::vector<int64_t>& TempNeighbors)
-{
-    if (IsNeighborPossible(CandidateN, CandidateM, MaxN, MaxM))
-    {
-        if (Table[CandidateN][CandidateM] != ' ')
-        {
-            const int64_t CandidateNeighbor = 10 * CandidateN + CandidateM;
-
-            --Neighbors[CandidateNeighbor][CellPosition];
-            ++Neighbors[CellPosition][CandidateNeighbor];
-
-            TempNeighbors.push_back(CandidateNeighbor);
-        }
-    }
-}
-
-
-bool IsCellEmpty(const char Char)
-{
-    return Char == ' ';
-}
-
-
-void CreateNeighbors(
-    const int64_t MaxN,
-    const int64_t MaxM,
-    const KPosition Position,
-    std::vector<std::vector<int64_t>>& Neighbors,
-    const std::vector<std::vector<char>>& Table,
-    std::vector<int64_t>& TempNeighbors)
-{
-    const int64_t Candidate0N = Position.N - 1;
-    const int64_t Candidate0M = Position.M;
-
-    const int64_t Candidate1N = Position.N + 1;
-    const int64_t Candidate1M = Position.M;
-
-    const int64_t Candidate2N = Position.N;
-    const int64_t Candidate2M = Position.M + 1;
-
-    const int64_t Candidate3N = Position.N;
-    const int64_t Candidate3M = Position.M - 1;
-
-    const int64_t CellPosition = 10 * Position.N + Position.M;
-
-    TryToAddNeighbor(MaxN, MaxM, Candidate0N, Candidate0M, CellPosition, Neighbors, Table, TempNeighbors);
-    TryToAddNeighbor(MaxN, MaxM, Candidate1N, Candidate1M, CellPosition, Neighbors, Table, TempNeighbors);
-    TryToAddNeighbor(MaxN, MaxM, Candidate2N, Candidate2M, CellPosition, Neighbors, Table, TempNeighbors);
-    TryToAddNeighbor(MaxN, MaxM, Candidate3N, Candidate3M, CellPosition, Neighbors, Table, TempNeighbors);
-}
 
 bool ValidateTableAndWords(const std::vector<std::vector<char>>& Table, std::vector<std::string>& Words)
 {
@@ -135,100 +129,36 @@ void InitWordMap(std::unordered_map<std::string, std::pair<int64_t, bool>>& Word
 }
 
 
-void SearchForCell(
-    const KPosition& CellPosition,
-    const std::unordered_map<std::string, std::pair<int64_t, bool>>& WordsMap,
-    const std::vector<std::vector<char>>& Table)
+bool ProcessCell(
+        int64_t CellN,
+        int64_t CellM,
+        int64_t MaxN,
+        int64_t MaxM,
+        const std::vector<std::vector<char>>& Table,
+        std::unordered_map<std::string, std::pair<int64_t, bool>>& WordsMap)
 {
-    const int64_t MaxN = (int64_t)Table.size() - 1;
-    const int64_t MaxM = (int64_t)Table[0].size() - 1;
-
-    std::vector<std::vector<int64_t>> Visited;
-    Visited.reserve(MaxN);
-
-    for (size_t Index = 0; Index <= MaxN; ++Index)
+    if (Table[CellN][CellM] == ' ')
     {
-        Visited.emplace_back(std::vector<int64_t>(MaxM, 0));
-    }
-
-    std::vector<std::vector<int64_t>> Neighbors;
-    Neighbors.reserve(MaxN * MaxM);
-
-    for (size_t Index = 0; Index <= MaxN * MaxM; ++Index)
-    {
-        Neighbors.emplace_back(std::vector<int64_t>(MaxN * MaxM, 0));
+        return false;
     }
 
     std::string TestString;
+    TestString.reserve(128);
 
-    if (Table[CellPosition.N][CellPosition.M] == ' ')
-    {
-        return;
-    }
+    std::vector<std::array<int64_t, 2>> Visited;
+    Visited.reserve(MaxN * MaxM);
 
-    int64_t StartCellIndex = 10 * CellPosition.N + CellPosition.M;
+    ProcessNeighbor(CellN, CellM, MaxN, MaxM, Table, Visited, TestString, WordsMap);
 
-    Visited[CellPosition.N][CellPosition.M] = 1;
-
-    TestString.push_back(Table[CellPosition.N][CellPosition.M]);
-
-    std::queue<int64_t> Queue;
-
-    Queue.push(StartCellIndex);
-
-    std::vector<int64_t> TempNeighbors;
-    TempNeighbors.reserve(4);
-
-    CreateNeighbors(MaxN, MaxM, CellPosition, Neighbors, Table, TempNeighbors);
-
-    for (const auto& NIndex : TempNeighbors)
-    {
-        KPosition NeighborPosition(NIndex);
-        if (Visited[NeighborPosition.N][NeighborPosition.M] == 0)
-        {
-            Queue.push(StartCellIndex);
-
-            Visited[NeighborPosition.N][NeighborPosition.M] = 1;
-        }
-
-    }
-
-    while (!Queue.empty())
-    {
-        const int64_t& NeighborIndex = Queue.front();
-        Queue.pop();
-
-        TempNeighbors.clear();
-
-        KPosition Position(NeighborIndex);
-
-        const char Char = Table[Position.N][Position.M];
-
-        if ( Char == ' ')
-        {
-            std::printf("ERROR Char can't be ' '");
-        }
-
-        TestString.push_back(Char);
-
-        CreateNeighbors(MaxN, MaxM, CellPosition, Neighbors, Table, TempNeighbors);
-
-        for (const auto& NIndex : TempNeighbors)
-        {
-            KPosition NeighborPosition(NIndex);
-            if ( Visited[NeighborPosition.N][NeighborPosition.M] == 0)
-            {
-                Queue.push(NeighborIndex);
-
-                Visited[NeighborPosition.N][NeighborPosition.M] = 1;
-            }
-        }
-    }
+    return true;
 }
 
-bool ProcessTable(const std::vector<std::vector<char>>& Table, std::vector<std::string>& Words)
+bool ProcessTable(
+    const int64_t MaxN,
+    const int64_t MaxM,
+    const std::vector<std::vector<char>>& Table,
+    std::vector<std::string>& Words)
 {
-
     if (!ValidateTableAndWords(Table, Words))
     {
         return false;
@@ -237,14 +167,54 @@ bool ProcessTable(const std::vector<std::vector<char>>& Table, std::vector<std::
     // правя ънордер мап пазя думата фалсе и ако я нмаеря правя тру пазя и
     // индекса накрая ще обходя картата и ще запиша само тези които ги има ще сортирам по индекс и ще изтрия от вектора със свап по последнияте лементи
     std::unordered_map<std::string, std::pair<int64_t, bool>> WordsMap;
-
     InitWordMap(WordsMap, Words);
 
-    KPosition StartPosition;
-    StartPosition.N = 5;
-    StartPosition.M = 0;
+    ProcessCell(5, 0, MaxN, MaxM, Table, WordsMap);
 
-    SearchForCell(StartPosition,  WordsMap, Table);
+    for (const auto& Word : WordsMap)
+    {
+        printf("%s %c %lld\n", Word.first.c_str(), Word.second.second ? 'T' : 'F', Word.second.first);
+    }
+
+    std::vector<int64_t> Indices;
+    Indices.reserve(WordsMap.size());
+
+    for (const auto& W : WordsMap)
+    {
+        if (W.second.second)
+        {
+            Indices.push_back(W.second.first);
+        }
+    }
+
+    std::ranges::sort(Indices);
+
+    for (const auto& Index : Indices)
+    {
+        const uint64_t LastIndex = Words.size()-1;
+
+        std::string& Word = Words[Index];
+
+        if (Indices[Index] == LastIndex)
+        {
+            printf("%llu", Words.size());
+            Words.pop_back();
+        }
+
+        else
+        {
+            printf("%llu", Words.size());
+           std::swap(Words[Index], Words.back());
+           Words.pop_back();
+        }
+    }
+
+
+    for (const auto& Word : Words)
+    {
+        printf("%s\n", Word.c_str());
+    }
+
 
     return true;
 }
@@ -252,8 +222,8 @@ bool ProcessTable(const std::vector<std::vector<char>>& Table, std::vector<std::
 
 int main()
 {
-    size_t N = 10;
-    size_t M = 10;
+    int64_t N = 10;
+    int64_t M = 10;
 
     std::vector<std::vector<char>> Table;
     Table.reserve(N);
@@ -275,9 +245,9 @@ int main()
     Table[1][1] = 'U';
 
     Table[5][2] = ' ';
-    Table[4][2] = 'I';
-    Table[3][2] = 'H';
-    Table[2][2] = 'M';
+    Table[4][2] = 'E';
+    Table[3][2] = 'D';
+    Table[2][2] = 'J';
     Table[1][2] = ' ';
 
     Table[5][3] = ' ';
@@ -299,7 +269,8 @@ int main()
     Words.emplace_back("JIM");
     Words.emplace_back("HALALU");
 
-    ProcessTable(Table, Words);
+
+    ProcessTable(M, N, Table, Words);
 
     return 0;
 }

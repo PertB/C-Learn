@@ -17,6 +17,15 @@ Texture::Texture(const uint32_t InWidth, const uint32_t InHeight) : Width(InWidt
     }
 }
 
+Texture::Texture(const Texture& Other) : Width(Other.Width), Height(Other.Height), Size(Other.Size), Pixels(Other.Pixels)
+{
+
+}
+
+// Texture::Texture(const Texture&& Other) : Width(Other.Width), Height(Other.Height), Size(Other.Size), Pixels(std::move(Other.Pixels))
+// {
+// }
+
 
 bool Texture::TryToSetPixel(uint64_t PixelHeight, uint64_t PixelWidth, const Pixel& InPixel)
 {
@@ -80,6 +89,33 @@ const bool Texture::operator==(const Texture& Other) const
     return true;
 }
 
+Texture& Texture::operator=(const Texture& Other) noexcept
+{
+
+    if (this != &Other)
+    {
+        this->SetWidth(Other.GetWidth());
+        this->SetHeight(Other.GetHeight());
+        this->Size = Other.GetSize();
+        this->Pixels = Other.Pixels;
+    }
+    return *this;
+
+}
+
+Texture& Texture::operator=(Texture&& Other) noexcept
+{
+    if (this != &Other)
+    {
+        this->SetWidth(Other.GetWidth());
+        this->SetHeight(Other.GetHeight());
+        this->Size = Other.GetSize();
+        this->Pixels = std::move(Other.Pixels);
+    }
+
+    return *this;
+}
+
 // Не знам как да върна грешка ако пиксела е извън границите
 const Pixel Texture::operator[](uint32_t P[2]) const
 {
@@ -97,11 +133,64 @@ Sprite::Sprite(std::vector<std::vector<Pixel>>&& InPixels, const uint64_t InWidt
     Pixels = std::move(InPixels);
 }
 
-void Sprite::GetPixel(const uint32_t P[2])
+bool Sprite::TryToGetPixel(uint64_t PixelHeight, uint64_t PixelWidth, Pixel &OutPixel) const
 {
+    if (PixelHeight > this->Height || PixelWidth > this->Width)
+    {
+        return false;
+    }
+
+    OutPixel = Pixels[PixelHeight][PixelWidth];
+
+    return true;
+}
+
+// ============================================ Transform===============================================
+
+Transform::Transform(const Sprite& InSprite) : Texture(InSprite.GetWidth(), InSprite.GetHeight()), Sprite_(InSprite)
+{
+
+}
+
+void Transform::Scale(float Factor)
+{
+    if (Factor <= 0)
+    {
+        return;
+    }
+
+    const uint64_t ScaleFactor = static_cast<uint64_t>(roundf(Factor));
+
+    this->Width *= ScaleFactor;
+    this->Height *= ScaleFactor;
+
+    std::vector<std::vector<Pixel>> ScaleTexture;
+    ScaleTexture.reserve(Height);
+
+    for (uint64_t i = 0; i < Height; ++i)
+    {
+        ScaleTexture[i].reserve(Width);
+        for (uint64_t j = 0; j < Width; ++j)
+        {
+            const Pixel OriginalPixel = Pixels[i / ScaleFactor][j / ScaleFactor];
+            ScaleTexture[i].push_back(OriginalPixel);
+        }
+    }
 
 
 }
+
+// void Transform::Negate()
+// {
+//     for (uint64_t i = 0; i < Height; ++i)
+//     {
+//         for (uint64_t j; j < Width; ++j)
+//         {
+//             Pixels[i][j] = -1*Pixels[i][j];
+//         }
+//     }
+// }
+
 
 
 
